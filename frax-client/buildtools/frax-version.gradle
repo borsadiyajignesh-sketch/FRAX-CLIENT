@@ -1,0 +1,140 @@
+// Shared build logic for every versions/<mc> project.
+// Dependency versions come from versions.lock.json (see tools/resolve_versions.py).
+def mc = project.name
+def lock = new groovy.json.JsonSlurper().parse(rootProject.file('versions.lock.json'))
+def mods = lock.minecraft[mc]
+if (mods == null) {
+    throw new GradleException("No entry for Minecraft ${mc} in versions.lock.json")
+}
+def javaVersion = !mc.startsWith('1.') ? 25 : (mc in ['1.20.1', '1.20.2', '1.20.4'] ? 17 : 21)
+
+version = "${frax_version}+mc${mc}"
+group = frax_group
+
+base {
+    archivesName = 'frax-client'
+}
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(javaVersion) }
+}
+
+sourceSets {
+    main {
+        java.srcDirs = ['src/main/java', rootProject.file('common/src/main/java')]
+        resources.srcDirs = ['src/main/resources', rootProject.file('common/src/main/resources')]
+    }
+    selftest {
+        java.srcDirs = ['src/selftest/java', rootProject.file('common/src/selftest/java')]
+        resources.srcDirs = [rootProject.file('common/src/selftest/resources')]
+        compileClasspath += main.compileClasspath + main.output
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mc}"
+    def fabricApi = "net.fabricmc.fabric-api:fabric-api:${mods['fabric-api'].version}"
+    def loader = "net.fabricmc:fabric-loader:${lock.fabric_loader}"
+    if (fraxObfuscated) {
+        mappings loom.officialMojangMappings()
+        modImplementation loader
+        modImplementation fabricApi
+    } else {
+        implementation loader
+        implementation fabricApi
+    }
+    productionRuntimeMods fabricApi
+    productionRuntimeMods files(fileTree('run-mods') { include '*.jar' })
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = javaVersion
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    def props = [version: version, minecraft: mc, java: javaVersion, loader: lock.fabric_loader]
+    inputs.properties(props)
+    filesMatching('fabric.mod.json') { expand(props) }
+}
+
+tasks.named('jar') {
+    from(rootProject.file('LICENSE')) { rename { 'LICENSE_frax-client' } }
+}
+
+processSelftestResources {
+    def props = [minecraft: mc]
+    inputs.properties(props)
+    filesMatching('fabric.mod.json') { expand(props) }
+}
+
+tasks.register('selftestJar', Jar) {
+    from sourceSets.selftest.output
+    archiveClassifier = fraxObfuscated ? 'selftest-dev' : 'selftest'
+}
+
+if (fraxObfuscated) {
+    tasks.register('remapSelftestJar', fraxRemapJarTask) {
+        inputFile = tasks.named('selftestJar').flatMap { it.archiveFile }
+        classpath.from(sourceSets.selftest.compileClasspath)
+        archiveClassifier = 'selftest'
+        addNestedDependencies = false
+    }
+}
+
+// Release jar name, e.g. frax-client-1.0.0+mc1.21.1.jar
+tasks.register('fraxDist', Copy) {
+    from(fraxObfuscated ? tasks.named('remapJar') : tasks.named('jar'))
+    into layout.buildDirectory.dir('dist')
+}
+
+def selftestRunDir = layout.buildDirectory.dir('selftest-run')
+
+tasks.register('seedSelftestRun') {
+    def target = selftestRunDir
+    doLast {
+        def dir = target.get().asFile
+        dir.mkdirs()
+        new File(dir, 'options.txt').text = [
+            'onboardAccessibility:false',
+            'skipMultiplayerWarning:true',
+            'joinedFirstServer:true',
+            'tutorialStep:none',
+            'narrator:0',
+            'renderDistance:4',
+            'simulationDistance:5',
+            'maxFps:60',
+            'enableVsync:false',
+            'soundCategory_master:0.0',
+            'lang:en_us',
+        ].join('\n') + '\n'
+    }
+}
+
+// Launches the real (production) client with the release jar, the performance
+// mods from run-mods/ and the self-test driver.
+tasks.register('fraxSelfTest', fraxClientRunTask) {
+    dependsOn 'seedSelftestRun'
+    mods.from(fraxObfuscated ? tasks.named('remapSelftestJar') : tasks.named('selftestJar'))
+    runDir = selftestRunDir
+    jvmArgs.add('-Dfrax.selftest=true')
+    jvmArgs.add('-Xmx2G')
+    programArgs.addAll('--width', '854', '--height', '480', '--username', 'FraxTester')
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(javaVersion) }
+}
+
+// Writes the compile classpath so CI tooling can inspect the game classes.
+tasks.register('fraxClasspath') {
+    def cp = sourceSets.main.compileClasspath
+    def out = layout.buildDirectory.file('frax-classpath.txt')
+    inputs.files(cp)
+    doLast {
+        out.get().asFile.parentFile.mkdirs()
+        out.get().asFile.text = cp.files.collect { it.absolutePath }.join('\n') + '\n'
+    }
+}

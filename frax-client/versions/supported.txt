@@ -1,0 +1,7 @@
+# Minecraft versions FRAX CLIENT is built and tested for, one per line.
+1.20.1
+1.21.1
+1.21.4
+1.21.8
+1.21.11
+26.4.1

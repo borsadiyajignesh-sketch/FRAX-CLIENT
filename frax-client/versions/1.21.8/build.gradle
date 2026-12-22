@@ -1,0 +1,8 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap'
+}
+
+ext.fraxObfuscated = true
+ext.fraxRemapJarTask = net.fabricmc.loom.task.RemapJarTask
+ext.fraxClientRunTask = net.fabricmc.loom.task.prod.ClientProductionRunTask
+apply from: rootProject.file('buildtools/frax-version.gradle')

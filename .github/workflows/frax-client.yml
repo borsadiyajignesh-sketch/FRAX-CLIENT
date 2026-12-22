@@ -10,19 +10,37 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: frax-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  lock:
-    name: Resolve dependency versions
+  probe:
+    name: API probe ${{ matrix.mc }}
+    if: contains(github.event.head_commit.message, '[probe]')
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['1.20.1', '1.21.1', '1.21.4', '1.21.8', '1.21.11', '26.4.1']
     steps:
       - uses: actions/checkout@v4
-      - name: Resolve versions
-        run: python3 frax-client/tools/resolve_versions.py
-      - name: Commit lock file
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add frax-client/versions.lock.json
-          git diff --cached --quiet && exit 0
-          git commit -m "chore(frax): update dependency lock"
-          git push
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+            25
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Resolve game classpath
+        working-directory: frax-client
+        run: ./gradlew --no-daemon -Pfrax.versions=${{ matrix.mc }} :versions:${{ matrix.mc }}:fraxClasspath 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+        shell: bash
+      - name: Dump signatures
+        run: python3 frax-client/tools/ci_probe.py ${{ matrix.mc }} "$RUNNER_TEMP/out"
+      - name: Publish results
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 frax-client/tools/ci_upload.py probe-${{ matrix.mc }} "$RUNNER_TEMP/out" "$RUNNER_TEMP/gradle.log"

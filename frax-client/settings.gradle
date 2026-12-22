@@ -1,0 +1,15 @@
+pluginManagement {
+    repositories {
+        maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'frax-client'
+include 'common'
+
+// Build every supported version by default, or a subset with -Pfrax.versions=1.21.1,26.4.1
+def supported = new File(rootDir, 'versions/supported.txt').readLines()*.trim().findAll { it && !it.startsWith('#') }
+def requested = gradle.startParameter.projectProperties['frax.versions']
+(requested ? requested.split(',')*.trim() : supported).each { include "versions:${it}" }

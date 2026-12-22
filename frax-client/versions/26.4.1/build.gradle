@@ -1,0 +1,7 @@
+plugins {
+    id 'net.fabricmc.fabric-loom'
+}
+
+ext.fraxObfuscated = false
+ext.fraxClientRunTask = net.fabricmc.loom.task.prod.ClientProductionRunTask
+apply from: rootProject.file('buildtools/frax-version.gradle')
