@@ -29,8 +29,21 @@ net.minecraft.client.gui.screens.TitleScreen net.minecraft.client.gui.components
 net.minecraft.client.renderer.texture.OverlayTexture net.minecraft.client.multiplayer.ClientPacketListener
 net.minecraft.client.player.LocalPlayer net.minecraft.client.renderer.ScreenEffectRenderer
 net.minecraft.client.renderer.ItemInHandRenderer com.mojang.blaze3d.platform.FramerateLimitTracker
-net.minecraft.client.renderer.LevelRenderer
+net.minecraft.client.renderer.LevelRenderer net.minecraft.client.renderer.WeatherEffectRenderer
+net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.renderer.entity.player.PlayerRenderer
+net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer
+net.minecraft.client.gui.components.debug.DebugEntrySystemSpecs
 """.split()
+
+# Extra classes outside the main signature dump.
+EXTRA = ("com.mojang.renderpearl.api.", "net.minecraft.world.level.material.MapColor",
+         "net.minecraft.world.level.GameType", "net.minecraft.world.level.storage.LevelData",
+         "net.minecraft.world.level.storage.WorldData", "net.minecraft.world.level.LevelSettings",
+         "net.minecraft.world.level.WorldDataConfiguration", "net.minecraft.world.Difficulty",
+         "net.minecraft.core.registries.", "net.minecraft.core.RegistryAccess",
+         "com.mojang.realmsclient.RealmsMainScreen")
+CONSTANTS = ("com.mojang.blaze3d.platform.InputConstants", "org.lwjgl.sdl.SDLKeycode",
+             "org.lwjgl.sdl.SDLScancode", "org.lwjgl.sdl.SDLMouse", "org.lwjgl.glfw.GLFW")
 
 
 def classes_in(jar: pathlib.Path, prefixes):
@@ -74,7 +87,8 @@ def main() -> int:
     fabric = [j for j in jars if j.name.startswith("fabric-")]
     (out / "classpath.txt").write_text("\n".join(j.name for j in jars))
 
-    game_classes = sorted({c for j in game for c in classes_in(j, ("net/minecraft/", "com/mojang/blaze3d/"))})
+    game_classes = sorted({c for j in game for c in classes_in(
+        j, ("net/minecraft/", "com/mojang/blaze3d/", "com/mojang/renderpearl/", "com/mojang/realmsclient/"))})
     (out / "game-classes.txt").write_text("\n".join(game_classes) + "\n")
     wanted = [c for c in game_classes if c.startswith(("net.minecraft.client.", "com.mojang.blaze3d.",
               "net.minecraft.world.entity.player.", "net.minecraft.world.level.Level",
@@ -90,6 +104,12 @@ def main() -> int:
 
     fabric_classes = sorted({c for j in fabric for c in classes_in(j, ("net/fabricmc/fabric/api/",))})
     (out / "fabric-signatures.txt.gz").write_bytes(gzip.compress(javap(["-p"], cp, fabric_classes).encode()))
+
+    extra = [c for c in game_classes if c.startswith(EXTRA)]
+    (out / "extra-signatures.txt.gz").write_bytes(gzip.compress(javap(["-p"], cp, extra).encode()))
+    lwjgl = {c for j in jars if j.name.startswith("lwjgl") for c in classes_in(j, ("org/lwjgl/",))}
+    constants = [c for c in CONSTANTS if c in lwjgl or c in set(game_classes)]
+    (out / "constants.txt.gz").write_bytes(gzip.compress(javap(["-constants", "-p"], cp, constants).encode()))
 
     targets = [c for c in MIXIN_TARGETS if c in set(game_classes)]
     calls = call_summary(javap(["-c", "-p"], cp, targets))

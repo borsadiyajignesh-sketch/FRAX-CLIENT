@@ -1,0 +1,74 @@
+package com.jigneshgaming.frax.hud;
+
+import com.jigneshgaming.frax.FraxClient;
+import com.jigneshgaming.frax.gui.Draw;
+import com.jigneshgaming.frax.module.HudModule;
+import com.jigneshgaming.frax.module.Module;
+import com.jigneshgaming.frax.modules.PvpModules;
+import com.jigneshgaming.frax.modules.SmartHud;
+import com.jigneshgaming.frax.platform.Canvas;
+
+/** Draws world markers, HUD elements and the custom crosshair each frame. */
+public final class HudRenderer {
+    private final FraxClient frax;
+
+    public HudRenderer(FraxClient frax) {
+        this.frax = frax;
+    }
+
+    public void render(Canvas c) {
+        if (!frax.state.inWorld || frax.state.hudHidden) {
+            return;
+        }
+        SmartHud smart = frax.modules.get(SmartHud.class);
+        if (smart != null && smart.hideForDebug() && frax.state.debugOpen) {
+            return;
+        }
+        for (Module m : frax.modules.all()) {
+            if (m.enabled()) {
+                m.guard(() -> m.onOverlay(c));
+            }
+        }
+        for (Module m : frax.modules.all()) {
+            if (m instanceof HudModule hud && hud.enabled()) {
+                Placement p = frax.layouts.get(hud);
+                if (p.visible) {
+                    hud.guard(() -> draw(c, hud, p, false));
+                }
+            }
+        }
+        PvpModules.Crosshair crosshair = frax.modules.get(PvpModules.Crosshair.class);
+        if (crosshair != null && crosshair.enabled() && frax.state.firstPerson && !frax.game.screenOpen()) {
+            crosshair.guard(() -> crosshair.draw(c, c.width() / 2, c.height() / 2));
+        }
+        if (frax.benchmark.running()) {
+            double progress = frax.benchmark.progress(System.nanoTime());
+            int w = 160;
+            int x = (c.width() - w) / 2;
+            c.fill(x, 40, x + w, 62, 0xC0000000);
+            Draw.centered(c, "FRAX benchmark running...", c.width() / 2, 43, 0xFFFFFFFF);
+            c.fill(x + 6, 55, x + w - 6, 58, 0xFF303030);
+            c.fill(x + 6, 55, x + 6 + (int) ((w - 12) * progress), 58, 0xFFFFFFFF);
+        }
+    }
+
+    /** Draws one element at its placement; returns its on-screen bounds. */
+    public int[] draw(Canvas c, HudModule hud, Placement p, boolean preview) {
+        if (!hud.hasContent(preview)) {
+            return null;
+        }
+        int w = Math.round(hud.width(c, preview) * p.scale);
+        int h = Math.round(hud.height(c, preview) * p.scale);
+        int x = p.x(c.width(), w);
+        int y = p.y(c.height(), h);
+        c.push();
+        c.translate(x, y);
+        c.scale(p.scale);
+        try {
+            hud.draw(c, p, preview);
+        } finally {
+            c.pop();
+        }
+        return new int[]{x, y, w, h};
+    }
+}
