@@ -1,0 +1,28 @@
+name: FRAX Client
+
+on:
+  push:
+    paths:
+      - 'frax-client/**'
+      - '.github/workflows/frax-client.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  lock:
+    name: Resolve dependency versions
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve versions
+        run: python3 frax-client/tools/resolve_versions.py
+      - name: Commit lock file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frax-client/versions.lock.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(frax): update dependency lock"
+          git push
