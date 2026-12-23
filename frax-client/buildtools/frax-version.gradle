@@ -24,13 +24,30 @@ java {
     toolchain { languageVersion = JavaLanguageVersion.of(javaVersion) }
 }
 
+// Version adapters: each directory under adapters/ applies to one version, to an
+// inclusive first-last range, or to every version ("all").
+def versionKey = { String v -> v.tokenize('.').collect { it.padLeft(3, '0') }.join('.') }
+def adapters = rootProject.file('adapters').listFiles().findAll { dir ->
+    if (!dir.isDirectory()) {
+        return false
+    }
+    def range = dir.name.tokenize('-')
+    dir.name == 'all' || (versionKey(range.first()) <= versionKey(mc) && versionKey(mc) <= versionKey(range.last()))
+}.sort { it.name }
+
+// The mixins differ per version, so frax.mixins.json lists the ones compiled in.
+def mixins = adapters.collectMany { dir ->
+    def root = new File(dir, 'java/com/jigneshgaming/frax/mc/mixin')
+    root.isDirectory() ? root.list().findAll { it.endsWith('.java') }.collect { it - '.java' } : []
+}.sort()
+
 sourceSets {
     main {
-        java.srcDirs = ['src/main/java', rootProject.file('common/src/main/java')]
-        resources.srcDirs = ['src/main/resources', rootProject.file('common/src/main/resources')]
+        java.srcDirs = [rootProject.file('common/src/main/java')] + adapters.collect { new File(it, 'java') }
+        resources.srcDirs = adapters.collect { new File(it, 'resources') }
     }
     selftest {
-        java.srcDirs = ['src/selftest/java', rootProject.file('common/src/selftest/java')]
+        java.srcDirs = [rootProject.file('common/src/selftest/java')] + adapters.collect { new File(it, 'selftest') }
         resources.srcDirs = [rootProject.file('common/src/selftest/resources')]
         compileClasspath += main.compileClasspath + main.output
     }
@@ -58,9 +75,10 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 processResources {
-    def props = [version: version, minecraft: mc, java: javaVersion, loader: lock.fabric_loader]
+    def props = [version: version, minecraft: mc, java: javaVersion,
+                 mixins: mixins.collect { "\"${it}\"" }.join(', ')]
     inputs.properties(props)
-    filesMatching('fabric.mod.json') { expand(props) }
+    filesMatching(['fabric.mod.json', 'frax.mixins.json']) { expand(props) }
 }
 
 tasks.named('jar') {
@@ -99,6 +117,7 @@ tasks.register('seedSelftestRun') {
     def target = selftestRunDir
     doLast {
         def dir = target.get().asFile
+        dir.deleteDir()
         dir.mkdirs()
         new File(dir, 'options.txt').text = [
             'onboardAccessibility:false',
@@ -106,6 +125,7 @@ tasks.register('seedSelftestRun') {
             'joinedFirstServer:true',
             'tutorialStep:none',
             'narrator:0',
+            'pauseOnLostFocus:false',
             'renderDistance:4',
             'simulationDistance:5',
             'maxFps:60',
@@ -123,6 +143,10 @@ tasks.register('fraxSelfTest', fraxClientRunTask) {
     mods.from(fraxObfuscated ? tasks.named('remapSelftestJar') : tasks.named('selftestJar'))
     runDir = selftestRunDir
     jvmArgs.add('-Dfrax.selftest=true')
+    if (project.hasProperty('frax.strict')) {
+        // Every injector must apply, including the optional ones.
+        jvmArgs.add('-Dmixin.debug.countInjections=true')
+    }
     jvmArgs.add('-Xmx2G')
     programArgs.addAll('--width', '854', '--height', '480', '--username', 'FraxTester')
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(javaVersion) }

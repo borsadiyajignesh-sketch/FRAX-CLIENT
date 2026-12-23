@@ -107,7 +107,8 @@ public final class VisualModules {
 
         /** Whether a new particle of this registry id should be created. */
         public boolean allow(String id) {
-            if (!enabled()) {
+            // Vanilla code uses these particles right after creating them, so they must exist.
+            if (!enabled() || id.equals("minecraft:firework") || id.equals("minecraft:flash")) {
                 return true;
             }
             if (blocks.get() && (id.endsWith(":block") || id.endsWith("block_marker") || id.endsWith("dust_pillar"))) {
@@ -132,13 +133,6 @@ public final class VisualModules {
     public static class WeatherHider extends Module {
         public WeatherHider() {
             super("weather", "Hide Weather", "Stop drawing rain and snow (visual only).", Category.VISUAL, false);
-        }
-
-        @Override
-        public void onTick() {
-            if (frax.state.inWorld) {
-                frax.game.hideWeather();
-            }
         }
     }
 

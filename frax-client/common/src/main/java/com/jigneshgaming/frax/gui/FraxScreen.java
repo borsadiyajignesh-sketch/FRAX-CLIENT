@@ -181,6 +181,11 @@ public abstract class FraxScreen {
         return false;
     }
 
+    /** True while a text field has focus; platforms with IME input switch it on then. */
+    public boolean wantsTextInput() {
+        return focusedInput(widgets) != null;
+    }
+
     public boolean charTyped(char ch) {
         for (Widget w : List.copyOf(widgets)) {
             if (w.focused && w.charTyped(ch)) {

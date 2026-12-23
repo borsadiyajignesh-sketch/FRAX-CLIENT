@@ -30,7 +30,12 @@ public final class Hooks {
         if (zoom != null) {
             fov /= zoom.zoomLevel(System.nanoTime());
         }
-        return Math.min(170, fov);
+        fov = Math.min(170, fov);
+        FraxClient c = FraxClient.get();
+        if (c != null) {
+            c.state.fov = fov;
+        }
+        return fov;
     }
 
     /** Mouse movement multiplier so zoomed aiming stays precise. */
@@ -89,7 +94,8 @@ public final class Hooks {
     }
 
     public static boolean replaceCrosshair() {
-        return on(PvpModules.Crosshair.class) != null;
+        FraxClient c = FraxClient.get();
+        return on(PvpModules.Crosshair.class) != null && !c.state.debugOpen && !"spectator".equals(c.state.gameMode);
     }
 
     /** ARGB hurt tint, or {@code null} for vanilla. */
@@ -132,8 +138,14 @@ public final class Hooks {
         return on(VisualModules.TabList.class) != null;
     }
 
+    /** Fog is only removed while nothing else limits sight, so it gives no blindness bypass. */
     public static boolean noFog() {
-        return on(VisualModules.Fog.class) != null;
+        FraxClient c = FraxClient.get();
+        return on(VisualModules.Fog.class) != null && c.state.clearVision;
+    }
+
+    public static boolean hideWeather() {
+        return on(VisualModules.WeatherHider.class) != null;
     }
 
     public static float lowFireOffset() {
@@ -164,7 +176,8 @@ public final class Hooks {
             return true;
         }
         VisualModules.LoadingScreen l = c.modules.get(VisualModules.LoadingScreen.class);
-        return l == null || l.enabled();
+        // Asked while the game is still loading, before modules are activated.
+        return l == null || c.modules.wants(l.id);
     }
 
     public static void onKey(int key, int action, int modifiers) {

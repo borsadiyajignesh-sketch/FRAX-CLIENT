@@ -7,6 +7,7 @@ import com.jigneshgaming.frax.gui.DiagnosticsScreen;
 import com.jigneshgaming.frax.gui.FraxScreen;
 import com.jigneshgaming.frax.gui.HudEditorScreen;
 import com.jigneshgaming.frax.gui.KeybindsScreen;
+import com.jigneshgaming.frax.gui.MainMenuScreen;
 import com.jigneshgaming.frax.gui.ModListScreen;
 import com.jigneshgaming.frax.gui.ModMenuScreen;
 import com.jigneshgaming.frax.gui.ProfilesScreen;
@@ -52,13 +53,15 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /** The running client: owns every FRAX service and receives game events. */
 public final class FraxClient {
-    private static final Logger LOG = LoggerFactory.getLogger("FRAX");
+    public static final Logger LOG = LoggerFactory.getLogger("FRAX");
     private static final float BENCHMARK_DEGREES_PER_SECOND = 45;
     private static FraxClient instance;
 
@@ -78,6 +81,9 @@ public final class FraxClient {
     public final ClickTracker clicks = new ClickTracker(System::currentTimeMillis);
     public final ComboTracker combo = new ComboTracker();
     public long ticks;
+    public boolean hudEditorOpen;
+    private Supplier<FraxScreen> pendingScreen;
+    private Integer hurtTint;
 
     private final boolean firstRun;
     private boolean started;
@@ -248,6 +254,20 @@ public final class FraxClient {
         start();
         ticks++;
         game.readState(state);
+        if (pendingScreen != null) {
+            if (!game.screenOpen()) {
+                game.openScreen(pendingScreen.get());
+            }
+            pendingScreen = null;
+        }
+        if (game.onTitleScreen() && modules.get(VisualModules.MainMenu.class).enabled()) {
+            game.openScreen(new MainMenuScreen(this));
+        }
+        Integer tint = Hooks.hitColor();
+        if (!Objects.equals(tint, hurtTint)) {
+            game.setHurtTint(tint);
+            hurtTint = tint;
+        }
         PvpModules.Zoom zoom = modules.get(PvpModules.Zoom.class);
         PvpModules.Freelook freelook = modules.get(PvpModules.Freelook.class);
         if (game.screenOpen() || !state.inWorld) {
@@ -362,16 +382,17 @@ public final class FraxClient {
         if (action != 1 || !state.inWorld || game.screenOpen() || game.isKeyDown(Keys.F3)) {
             return;
         }
+        // Screens open on the next tick, so vanilla never forwards this key press to them.
         if (key == general.menuKey.get()) {
-            game.openScreen(new ModMenuScreen(this, null));
+            pendingScreen = () -> new ModMenuScreen(this, null);
             return;
         }
         if (key == general.quickKey.get()) {
-            game.openScreen(new QuickSettingsScreen(this, null));
+            pendingScreen = () -> new QuickSettingsScreen(this, null);
             return;
         }
         if (key == general.editorKey.get()) {
-            game.openScreen(new HudEditorScreen(this, null));
+            pendingScreen = () -> new HudEditorScreen(this, null);
             return;
         }
         if (key == general.layoutKey.get()) {
@@ -441,6 +462,11 @@ public final class FraxClient {
         if (moduleErrors.put(id, message) == null && started && state.inWorld) {
             game.localMessage("[FRAX] " + id + " hit an error and may have been disabled. See diagnostics.");
         }
+    }
+
+    /** Exceptions caught from modules, by module id. */
+    public Map<String, String> moduleErrors() {
+        return Map.copyOf(moduleErrors);
     }
 
     /** Warnings shown in diagnostics. */

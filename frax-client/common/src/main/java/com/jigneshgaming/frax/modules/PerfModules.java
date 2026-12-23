@@ -123,7 +123,7 @@ public final class PerfModules {
                 }
                 saved.set(o.toString());
             }
-            Profile.POTATO.options().forEach((k, v) -> frax.game.options().set(k, v));
+            frax.game.options().setAll(Profile.POTATO.options());
             frax.game.options().save();
         }
 
@@ -136,7 +136,7 @@ public final class PerfModules {
             } catch (RuntimeException e) {
                 restore.putAll(Profile.BALANCED.options());
             }
-            restore.forEach((k, v) -> frax.game.options().set(k, v));
+            frax.game.options().setAll(restore);
             frax.game.options().save();
             saved.set("");
         }
@@ -177,7 +177,8 @@ public final class PerfModules {
         }
 
         public static int chooseCap(double onePercentLow, int floor, double userCap) {
-            int wanted = (int) Math.ceil(onePercentLow * 1.15 / 5) * 5;
+            // Vanilla only accepts frame limits in steps of 10.
+            int wanted = (int) Math.ceil(onePercentLow * 1.15 / 10) * 10;
             return (int) Math.max(floor, Math.min(userCap, wanted));
         }
 

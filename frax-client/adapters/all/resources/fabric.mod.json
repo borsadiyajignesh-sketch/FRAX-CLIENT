@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "frax",
+  "version": "${version}",
+  "name": "FRAX CLIENT",
+  "description": "Lightweight Performance. Maximum FPS. A black-and-white PvP, HUD and performance client by JIGNESHGAMING.",
+  "authors": ["JIGNESHGAMING"],
+  "contact": {
+    "sources": "https://github.com/borsadiyajignesh-sketch/FRAX-CLIENT",
+    "issues": "https://github.com/borsadiyajignesh-sketch/FRAX-CLIENT/issues"
+  },
+  "license": "LGPL-3.0-only",
+  "icon": "assets/frax/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.jigneshgaming.frax.mc.FraxMod"]
+  },
+  "mixins": ["frax.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "${minecraft}",
+    "java": ">=${java}",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "sodium": "*",
+    "lithium": "*",
+    "ferritecore": "*",
+    "modmenu": "*"
+  }
+}

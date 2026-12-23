@@ -1,6 +1,7 @@
 package com.jigneshgaming.frax.hud;
 
 import com.jigneshgaming.frax.FraxClient;
+import com.jigneshgaming.frax.Hooks;
 import com.jigneshgaming.frax.gui.Draw;
 import com.jigneshgaming.frax.module.HudModule;
 import com.jigneshgaming.frax.module.Module;
@@ -17,7 +18,7 @@ public final class HudRenderer {
     }
 
     public void render(Canvas c) {
-        if (!frax.state.inWorld || frax.state.hudHidden) {
+        if (!frax.state.inWorld || frax.state.hudHidden || frax.hudEditorOpen) {
             return;
         }
         SmartHud smart = frax.modules.get(SmartHud.class);
@@ -38,8 +39,15 @@ public final class HudRenderer {
             }
         }
         PvpModules.Crosshair crosshair = frax.modules.get(PvpModules.Crosshair.class);
-        if (crosshair != null && crosshair.enabled() && frax.state.firstPerson && !frax.game.screenOpen()) {
+        if (Hooks.replaceCrosshair() && frax.state.firstPerson && !frax.game.screenOpen()) {
             crosshair.guard(() -> crosshair.draw(c, c.width() / 2, c.height() / 2));
+            // Replaces vanilla's indicator, which is drawn together with its crosshair.
+            if (frax.state.crosshairIndicator && frax.state.attackStrength < 1) {
+                int x = c.width() / 2 - 8;
+                int y = c.height() / 2 + 14;
+                c.fill(x, y, x + 16, y + 2, 0x80000000);
+                c.fill(x, y, x + (int) (16 * frax.state.attackStrength), y + 2, 0xFFFFFFFF);
+            }
         }
         if (frax.benchmark.running()) {
             double progress = frax.benchmark.progress(System.nanoTime());

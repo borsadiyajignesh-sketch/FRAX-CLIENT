@@ -45,7 +45,9 @@ public final class ProfileManager {
     }
 
     public void apply(Profile profile) {
-        profile.options().forEach((option, value) -> options.set(option, option.clamp(value)));
+        Map<Option, Double> values = new EnumMap<>(Option.class);
+        profile.options().forEach((option, value) -> values.put(option, option.clamp(value)));
+        options.setAll(values);
         profile.moduleSettings().forEach(this::applySetting);
         profile.modules().forEach((id, on) -> {
             Module m = modules.get(id);

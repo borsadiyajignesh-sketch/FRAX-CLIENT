@@ -26,6 +26,7 @@ public class HudEditorScreen extends FraxScreen {
 
     @Override
     protected void build() {
+        frax.hudEditorOpen = true;
         int n = 6;
         int bw = Math.min(56, (width - 8 - (n - 1) * 2) / n);
         int x = (width - (n * bw + (n - 1) * 2)) / 2;
@@ -240,6 +241,11 @@ public class HudEditorScreen extends FraxScreen {
     public void close() {
         frax.layouts.save();
         super.close();
+    }
+
+    @Override
+    public void removed() {
+        frax.hudEditorOpen = false;
     }
 
     private class ToolbarPanel extends Widget {

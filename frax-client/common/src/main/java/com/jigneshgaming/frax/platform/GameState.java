@@ -35,4 +35,10 @@ public final class GameState {
     public boolean debugOpen;
     public boolean windowFocused = true;
     public boolean firstPerson = true;
+    /** False while blindness, darkness or a fluid limits sight. */
+    public boolean clearVision = true;
+    /** Attack cooldown, 0 to 1. */
+    public float attackStrength = 1;
+    /** Vanilla is set to show the attack indicator at the crosshair. */
+    public boolean crosshairIndicator;
 }

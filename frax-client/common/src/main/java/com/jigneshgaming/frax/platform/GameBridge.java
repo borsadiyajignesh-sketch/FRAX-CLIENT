@@ -42,6 +42,7 @@ public interface GameBridge {
     /** True while any screen (chat, inventory, menu) is open. */
     boolean screenOpen();
 
+    /** True while vanilla's own title screen is shown (not FRAX's). */
     boolean onTitleScreen();
 
     void quitGame();
@@ -61,8 +62,8 @@ public interface GameBridge {
 
     void toggleChunkBorders();
 
-    /** Hides precipitation on the client (visual only). */
-    void hideWeather();
+    /** ARGB tint drawn over hurt entities, or {@code null} for vanilla red. */
+    void setHurtTint(Integer argb);
 
     void setPerspective(int perspective);
 

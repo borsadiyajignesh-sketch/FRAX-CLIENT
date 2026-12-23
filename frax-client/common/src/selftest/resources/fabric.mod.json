@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "frax-selftest",
+  "version": "1.0.0",
+  "name": "FRAX Self Test",
+  "description": "Drives the client through FRAX's screens and features in CI. Never shipped.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.jigneshgaming.frax.selftest.SelfTest"]
+  },
+  "depends": {
+    "frax": "*",
+    "minecraft": "${minecraft}",
+    "fabric-api": "*"
+  }
+}

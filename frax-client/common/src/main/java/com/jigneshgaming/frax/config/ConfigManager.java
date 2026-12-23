@@ -36,7 +36,7 @@ public final class ConfigManager {
 
     /** Files inside the per-version folder that may be exported or imported. */
     private static final Set<String> VERSION_FILES = Set.of("config.json", "hud.json", "profiles.json", "waypoints.json");
-    private static final Set<String> SHARED_FILES = Set.of("ai.json", "modprofiles.json");
+    private static final Set<String> SHARED_FILES = Set.of("modprofiles.json");
 
     private final Path root;
     private final Path versionDir;

@@ -1,0 +1,40 @@
+package com.jigneshgaming.frax.mc;
+
+import com.mojang.blaze3d.platform.GlUtil;
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+
+final class Textures {
+    private Textures() {
+    }
+
+    static Texture create(String id, NativeImage image) {
+        DynamicTexture texture = new DynamicTexture(image);
+        Minecraft.getInstance().getTextureManager().register(Names.texture(id), texture);
+        return new Texture() {
+            @Override
+            public NativeImage image() {
+                return texture.getPixels();
+            }
+
+            @Override
+            public void upload() {
+                texture.upload();
+            }
+
+            @Override
+            public void close() {
+                Minecraft.getInstance().getTextureManager().release(Names.texture(id));
+            }
+        };
+    }
+
+    static String gpuRenderer() {
+        return GlUtil.getRenderer();
+    }
+
+    static String gpuVendor() {
+        return GlUtil.getVendor();
+    }
+}

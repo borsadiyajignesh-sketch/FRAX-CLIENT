@@ -5,7 +5,7 @@ import com.jigneshgaming.frax.platform.Canvas;
 /**
  * The FRAX mark: a slanted "F" with a speed cut, drawn from rectangles so it
  * works before any resources are loaded. tools/make_assets.py renders the same
- * bitmap for the mod icon and website.
+ * bitmap for the mod icon.
  */
 public final class Logo {
     public static final String[] MARK = {

@@ -284,13 +284,24 @@ public final class PvpModules {
 
     public static class HitColor extends Module {
         private final Setting.Color color = add(new Setting.Color("color", "Hurt overlay color", 0xFFFF0000));
-        private final Setting.Num strength = add(new Setting.Num("strength", "Strength %", 45, 10, 100, 5));
+        private final Setting.Num strength = add(new Setting.Num("strength", "Strength %", 40, 10, 100, 5));
 
         public HitColor() {
             super("hit_color", "Hit Color", "Change the flash on damaged mobs and players.", Category.PVP, false);
         }
 
-        /** ARGB of the hurt tint; vanilla is red at about 70% strength. */
+        /**
+         * Texel for the hurt rows of the entity overlay texture. Its alpha is how
+         * much of the entity's own colour is kept; {@code null} gives vanilla red.
+         */
+        public static int overlayTexel(Integer tint) {
+            if (tint == null) {
+                return 0xB2FF0000;
+            }
+            return ((255 - (tint >>> 24)) << 24) | (tint & 0x00FFFFFF);
+        }
+
+        /** ARGB of the hurt tint: alpha is how much colour is mixed in (vanilla: red at about 30%). */
         public int overlayColor() {
             int alpha = (int) Math.round(strength.get() * 2.55);
             return (alpha << 24) | (color.get() & 0x00FFFFFF);
