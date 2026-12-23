@@ -113,10 +113,17 @@ tasks.register('fraxDist', Copy) {
 
 def selftestRunDir = layout.buildDirectory.dir('selftest-run')
 
-tasks.register('seedSelftestRun') {
-    def target = selftestRunDir
-    doLast {
-        def dir = target.get().asFile
+// Launches the real (production) client with the release jar, the performance
+// mods from run-mods/ and the self-test driver.
+tasks.register('fraxSelfTest', fraxClientRunTask) {
+    mods.from(fraxObfuscated ? tasks.named('remapSelftestJar') : tasks.named('selftestJar'))
+    runDir = selftestRunDir
+    // Start from a fresh game directory with no first-launch screens. This has to
+    // happen inside the task: before a task's first run Gradle deletes outputs
+    // under build/ that it did not record itself.
+    def seedDir = selftestRunDir
+    doFirst {
+        def dir = seedDir.get().asFile
         dir.deleteDir()
         dir.mkdirs()
         new File(dir, 'options.txt').text = [
@@ -134,14 +141,6 @@ tasks.register('seedSelftestRun') {
             'lang:en_us',
         ].join('\n') + '\n'
     }
-}
-
-// Launches the real (production) client with the release jar, the performance
-// mods from run-mods/ and the self-test driver.
-tasks.register('fraxSelfTest', fraxClientRunTask) {
-    dependsOn 'seedSelftestRun'
-    mods.from(fraxObfuscated ? tasks.named('remapSelftestJar') : tasks.named('selftestJar'))
-    runDir = selftestRunDir
     jvmArgs.add('-Dfrax.selftest=true')
     if (project.hasProperty('frax.strict')) {
         // Every injector must apply, including the optional ones.

@@ -64,6 +64,7 @@ jobs:
             25
       - uses: gradle/actions/setup-gradle@v4
       - name: Build jar
+        id: jar
         working-directory: frax-client
         shell: bash
         run: |
@@ -90,7 +91,7 @@ jobs:
           cp -r "$run/screenshots" "$run/crash-reports" "$run/logs/latest.log" "$RUNNER_TEMP/out/strict/"
           exit $status
       - name: Self-test with the performance mods
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.jar.outcome == 'success' }}
         timeout-minutes: 25
         working-directory: frax-client
         shell: bash
