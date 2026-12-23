@@ -114,7 +114,9 @@ public class ModMenuScreen extends FraxScreen {
         }
         if (modules.isEmpty()) {
             content.add(new Widgets.Label(2, y + 4, w, () -> lastFavorites && query.isEmpty()
-                    ? "No favorites yet. Click ☆ on a module." : "No matching modules.").muted());
+                    ? "No favorites yet. Click ☆ on a module."
+                    : query.isEmpty() && lastCategory == Category.AI ? "FRAX AI is not built yet."
+                    : "No matching modules.").muted());
             return;
         }
         for (Module m : modules) {
