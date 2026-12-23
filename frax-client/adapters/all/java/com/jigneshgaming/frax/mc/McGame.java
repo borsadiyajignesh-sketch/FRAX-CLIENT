@@ -32,15 +32,12 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -407,7 +404,7 @@ public final class McGame implements GameBridge {
         }
         BlockPos pos = new BlockPos(x, y, z);
         BlockPos below = pos.below();
-        if (!level.getBlockState(below).isValidSpawn(level, below, EntityType.ZOMBIE)) {
+        if (!Client.canSpawnZombieOn(level, below)) {
             return false;
         }
         BlockState feet = level.getBlockState(pos);
@@ -424,6 +421,6 @@ public final class McGame implements GameBridge {
 
     @Override
     public void playClickSound() {
-        mc().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        Client.playClickSound();
     }
 }

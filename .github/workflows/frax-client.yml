@@ -69,6 +69,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           ./gradlew --no-daemon -Pfrax.versions=${{ matrix.mc }} :versions:${{ matrix.mc }}:fraxDist 2>&1 | tee "$RUNNER_TEMP/out/build.log"
+          cp versions/${{ matrix.mc }}/build/dist/*.jar "$RUNNER_TEMP/out/"
       - uses: actions/upload-artifact@v4
         with:
           name: frax-client-${{ matrix.mc }}

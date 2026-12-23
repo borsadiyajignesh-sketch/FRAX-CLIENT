@@ -5,7 +5,11 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.material.FogType;
 
 /** Client internals that 26.x reorganised. */
@@ -66,5 +70,14 @@ public final class Client {
 
     public static void resizeGui() {
         mc().resizeDisplay();
+    }
+
+    public static void playClickSound() {
+        mc().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+    }
+
+    /** Whether the block below is one a zombie could stand on to spawn. */
+    public static boolean canSpawnZombieOn(ClientLevel level, BlockPos pos) {
+        return level.getBlockState(pos).isValidSpawn(level, pos, EntityType.ZOMBIE);
     }
 }

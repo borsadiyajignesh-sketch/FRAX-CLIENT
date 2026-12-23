@@ -2,8 +2,8 @@
 // Dependency versions come from versions.lock.json (see tools/resolve_versions.py).
 def mc = project.name
 def lock = new groovy.json.JsonSlurper().parse(rootProject.file('versions.lock.json'))
-def mods = lock.minecraft[mc]
-if (mods == null) {
+def locked = lock.minecraft[mc]
+if (locked == null) {
     throw new GradleException("No entry for Minecraft ${mc} in versions.lock.json")
 }
 def javaVersion = !mc.startsWith('1.') ? 25 : (mc in ['1.20.1', '1.20.2', '1.20.4'] ? 17 : 21)
@@ -55,7 +55,7 @@ sourceSets {
 
 dependencies {
     minecraft "com.mojang:minecraft:${mc}"
-    def fabricApi = "net.fabricmc.fabric-api:fabric-api:${mods['fabric-api'].version}"
+    def fabricApi = "net.fabricmc.fabric-api:fabric-api:${locked['fabric-api'].version}"
     def loader = "net.fabricmc:fabric-loader:${lock.fabric_loader}"
     if (fraxObfuscated) {
         mappings loom.officialMojangMappings()
