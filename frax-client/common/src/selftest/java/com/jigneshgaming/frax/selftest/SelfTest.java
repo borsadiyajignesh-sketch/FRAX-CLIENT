@@ -23,8 +23,11 @@ import com.jigneshgaming.frax.modules.PvpModules;
 import com.jigneshgaming.frax.modules.WorldModules;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Deque;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import net.fabricmc.api.ClientModInitializer;
@@ -211,7 +214,8 @@ public final class SelfTest implements ClientModInitializer {
         command(mc, "give @s minecraft:diamond_sword");
         command(mc, "item replace entity @s armor.head with minecraft:iron_helmet");
         command(mc, "item replace entity @s armor.chest with minecraft:diamond_chestplate");
-        command(mc, "effect give @s minecraft:speed 600");
+        // Without particles, which can cover the screenshots.
+        command(mc, "effect give @s minecraft:speed 600 0 true");
         command(mc, "weather rain");
         pause(100);
         shot("world-default-modules");
@@ -225,6 +229,7 @@ public final class SelfTest implements ClientModInitializer {
             frax.modules.get(WorldModules.Waypoints.class).addHere("Selftest");
         });
         pause(60);
+        then("check HUD layout", () -> checkLayout(mc, frax));
         shot("world-all-modules");
 
         then("record field of view", () -> baseFov = frax.state.fov);
@@ -269,6 +274,30 @@ public final class SelfTest implements ClientModInitializer {
             frax.problems().forEach(problem -> LOG.info("SELFTEST note: {}", problem));
         });
         then("finish", () -> finish(mc));
+    }
+
+    /** With every module on, the default HUD must be visible and free of overlaps. */
+    private void checkLayout(Minecraft mc, FraxClient frax) {
+        Map<String, int[]> drawn = new LinkedHashMap<>(frax.hud.drawn);
+        int count = drawn.size();
+        check("HUD is drawn with every module on (" + count + " elements)", count >= 15);
+        int width = mc.getWindow().getGuiScaledWidth();
+        int height = mc.getWindow().getGuiScaledHeight();
+        // Vanilla's hotbar with its hearts, and the first boss bar.
+        drawn.put("(hotbar)", new int[]{width / 2 - 91, height - 39, 182, 39});
+        drawn.put("(boss bar)", new int[]{width / 2 - 91, 3, 182, 14});
+        List<String> ids = new ArrayList<>(drawn.keySet());
+        List<String> overlaps = new ArrayList<>();
+        for (int i = 0; i < ids.size(); i++) {
+            for (int j = i + 1; j < ids.size(); j++) {
+                int[] a = drawn.get(ids.get(i));
+                int[] b = drawn.get(ids.get(j));
+                if (a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3]) {
+                    overlaps.add(ids.get(i) + Arrays.toString(a) + " / " + ids.get(j) + Arrays.toString(b));
+                }
+            }
+        }
+        check("default HUD elements do not overlap at " + width + "x" + height + " " + overlaps, overlaps.isEmpty());
     }
 
     private void finish(Minecraft mc) {

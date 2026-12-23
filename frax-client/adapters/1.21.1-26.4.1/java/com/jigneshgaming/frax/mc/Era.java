@@ -13,10 +13,6 @@ public final class Era {
     private Era() {
     }
 
-    public static boolean debugOpen(Minecraft mc) {
-        return mc.getDebugOverlay().showDebugScreen();
-    }
-
     public static MobEffect effect(MobEffectInstance instance) {
         return instance.getEffect().value();
     }

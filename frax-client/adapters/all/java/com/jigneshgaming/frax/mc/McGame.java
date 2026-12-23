@@ -79,7 +79,7 @@ public final class McGame implements GameBridge {
             state.debugOpen = false;
             return;
         }
-        state.debugOpen = Era.debugOpen(mc);
+        state.debugOpen = Names.debugOpen(mc);
         state.singleplayer = mc.getSingleplayerServer() != null;
         state.worldKey = worldKey(mc);
         state.dimension = Names.id(level.dimension());
@@ -316,8 +316,8 @@ public final class McGame implements GameBridge {
     }
 
     @Override
-    public void toggleChunkBorders() {
-        Names.toggleChunkBorders(mc());
+    public void setChunkBorders(boolean shown) {
+        Names.setChunkBorders(mc(), shown);
     }
 
     @Override

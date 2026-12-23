@@ -166,7 +166,7 @@ public final class WorldModules {
         @Override
         public void onTick() {
             if (frax.state.inWorld && !shown) {
-                frax.game.toggleChunkBorders();
+                frax.game.setChunkBorders(true);
                 shown = true;
             } else if (!frax.state.inWorld) {
                 shown = false;
@@ -175,9 +175,7 @@ public final class WorldModules {
 
         @Override
         protected void onDisable() {
-            if (shown && frax.state.inWorld) {
-                frax.game.toggleChunkBorders();
-            }
+            frax.game.setChunkBorders(false);
             shown = false;
         }
     }
@@ -197,7 +195,7 @@ public final class WorldModules {
 
         public Minimap() {
             super("minimap", "Minimap", "A lightweight top-down map with waypoints.", Category.WORLD, false,
-                    Anchor.TOP_RIGHT, -4, 4);
+                    Anchor.TOP_RIGHT, -4, 28);
         }
 
         private int step() {

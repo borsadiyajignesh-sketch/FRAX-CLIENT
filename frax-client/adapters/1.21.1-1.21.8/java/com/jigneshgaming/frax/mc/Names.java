@@ -37,7 +37,14 @@ public final class Names {
         return options.graphicsMode();
     }
 
-    public static void toggleChunkBorders(Minecraft mc) {
-        mc.debugRenderer.switchRenderChunkborder();
+    public static boolean debugOpen(Minecraft mc) {
+        return mc.getDebugOverlay().showDebugScreen();
+    }
+
+    public static void setChunkBorders(Minecraft mc, boolean shown) {
+        // Vanilla only offers a toggle, which returns the new state.
+        if (mc.debugRenderer.switchRenderChunkborder() != shown) {
+            mc.debugRenderer.switchRenderChunkborder();
+        }
     }
 }

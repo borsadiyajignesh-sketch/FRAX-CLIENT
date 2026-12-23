@@ -60,7 +60,7 @@ public interface GameBridge {
 
     boolean multiplayerAllowed();
 
-    void toggleChunkBorders();
+    void setChunkBorders(boolean shown);
 
     /** ARGB tint drawn over hurt entities, or {@code null} for vanilla red. */
     void setHurtTint(Integer argb);

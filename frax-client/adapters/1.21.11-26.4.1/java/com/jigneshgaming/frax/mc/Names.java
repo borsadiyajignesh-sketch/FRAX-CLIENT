@@ -1,6 +1,7 @@
 package com.jigneshgaming.frax.mc;
 
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
+import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -38,7 +39,13 @@ public final class Names {
         return options.graphicsPreset();
     }
 
-    public static void toggleChunkBorders(Minecraft mc) {
-        mc.debugEntries.toggleStatus(DebugScreenEntries.CHUNK_BORDERS);
+    /** F3 text only: {@code showDebugScreen()} is also true while chunk borders are on. */
+    public static boolean debugOpen(Minecraft mc) {
+        return mc.debugEntries.isOverlayVisible();
+    }
+
+    public static void setChunkBorders(Minecraft mc, boolean shown) {
+        mc.debugEntries.setStatus(DebugScreenEntries.CHUNK_BORDERS,
+                shown ? DebugScreenEntryStatus.ALWAYS_ON : DebugScreenEntryStatus.NEVER);
     }
 }

@@ -8,16 +8,21 @@ import com.jigneshgaming.frax.module.Module;
 import com.jigneshgaming.frax.modules.PvpModules;
 import com.jigneshgaming.frax.modules.SmartHud;
 import com.jigneshgaming.frax.platform.Canvas;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /** Draws world markers, HUD elements and the custom crosshair each frame. */
 public final class HudRenderer {
     private final FraxClient frax;
+    /** Screen bounds (x, y, width, height) of the elements drawn last frame, by module id. */
+    public final Map<String, int[]> drawn = new LinkedHashMap<>();
 
     public HudRenderer(FraxClient frax) {
         this.frax = frax;
     }
 
     public void render(Canvas c) {
+        drawn.clear();
         if (!frax.state.inWorld || frax.state.hudHidden || frax.hudEditorOpen) {
             return;
         }
@@ -34,7 +39,12 @@ public final class HudRenderer {
             if (m instanceof HudModule hud && hud.enabled()) {
                 Placement p = frax.layouts.get(hud);
                 if (p.visible) {
-                    hud.guard(() -> draw(c, hud, p, false));
+                    hud.guard(() -> {
+                        int[] bounds = draw(c, hud, p, false);
+                        if (bounds != null) {
+                            drawn.put(hud.id, bounds);
+                        }
+                    });
                 }
             }
         }

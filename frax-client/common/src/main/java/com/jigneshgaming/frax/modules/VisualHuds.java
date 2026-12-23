@@ -110,7 +110,7 @@ public final class VisualHuds {
 
     public static class Potions extends HudModule {
         public Potions() {
-            super("potions", "Potion Effects", "Active effects with time left.", true, Anchor.LEFT, 4, 20);
+            super("potions", "Potion Effects", "Active effects with time left.", true, Anchor.TOP_LEFT, 4, 160);
         }
 
         private List<EffectView> effects(boolean preview) {
@@ -167,7 +167,7 @@ public final class VisualHuds {
 
         public Keystrokes() {
             super("keystrokes", "Keystrokes", "WASD, space and mouse buttons.", Category.PVP, false,
-                    Anchor.BOTTOM_LEFT, 4, -60);
+                    Anchor.BOTTOM_LEFT, 134, -56);
         }
 
         @Override
@@ -217,7 +217,7 @@ public final class VisualHuds {
         private static final String[] LABELS = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
 
         public Compass() {
-            super("direction", "Direction HUD", "A compass bar showing where you face.", false, Anchor.TOP, 0, 36);
+            super("direction", "Direction HUD", "A compass bar showing where you face.", false, Anchor.TOP, 0, 22);
         }
 
         @Override
@@ -261,7 +261,7 @@ public final class VisualHuds {
 
         public Performance() {
             super("performance_hud", "FRAX Performance HUD", "FPS, frame-time lows, memory and a graph.",
-                    Category.PERFORMANCE, false, Anchor.TOP_RIGHT, -4, 60);
+                    Category.PERFORMANCE, false, Anchor.TOP_RIGHT, -80, 79);
         }
 
         @Override

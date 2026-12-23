@@ -38,7 +38,7 @@ public final class InfoHuds {
 
     public static class Ping extends TextHudModule {
         public Ping() {
-            super("ping", "Ping Display", "Latency to the server.", false, Anchor.TOP_LEFT, 4, 19);
+            super("ping", "Ping Display", "Latency to the server.", false, Anchor.TOP_LEFT, 54, 4);
         }
 
         @Override
@@ -55,7 +55,7 @@ public final class InfoHuds {
         private final Setting.Bool nether = add(new Setting.Bool("nether", "Show Nether/Overworld pair", false));
 
         public Coordinates() {
-            super("coordinates", "Coordinates", "Your block position and facing.", true, Anchor.TOP_LEFT, 4, 34);
+            super("coordinates", "Coordinates", "Your block position and facing.", true, Anchor.TOP_LEFT, 4, 18);
         }
 
         @Override
@@ -84,7 +84,7 @@ public final class InfoHuds {
     public static class Cps extends TextHudModule {
         public Cps() {
             super("cps", "CPS Counter", "Left and right clicks per second.", Category.PVP, false,
-                    Anchor.BOTTOM_LEFT, 4, -44);
+                    Anchor.BOTTOM_LEFT, 4, -32);
         }
 
         @Override
@@ -98,7 +98,7 @@ public final class InfoHuds {
 
         public Memory() {
             super("memory", "Memory Monitor", "Java heap usage with a low-memory warning.",
-                    Category.PERFORMANCE, false, Anchor.TOP_RIGHT, -4, 4);
+                    Category.PERFORMANCE, false, Anchor.TOP_LEFT, 4, 122);
         }
 
         @Override
@@ -119,7 +119,7 @@ public final class InfoHuds {
     public static class Biome extends TextHudModule {
         public Biome() {
             super("biome", "Biome Display", "The biome you are standing in.", Category.WORLD, false,
-                    Anchor.TOP_LEFT, 4, 70);
+                    Anchor.TOP_LEFT, 4, 42);
         }
 
         @Override
@@ -131,7 +131,7 @@ public final class InfoHuds {
 
     public static class DayCounter extends TextHudModule {
         public DayCounter() {
-            super("day_counter", "Day Counter", "In-game days passed.", Category.WORLD, false, Anchor.TOP_LEFT, 4, 85);
+            super("day_counter", "Day Counter", "In-game days passed.", Category.WORLD, false, Anchor.TOP_LEFT, 4, 56);
         }
 
         @Override
@@ -144,7 +144,7 @@ public final class InfoHuds {
         private final Setting.Bool real = add(new Setting.Bool("realTime", "Show real clock too", true));
 
         public Time() {
-            super("time", "Time Display", "In-game and real time.", Category.WORLD, false, Anchor.TOP_LEFT, 4, 100);
+            super("time", "Time Display", "In-game and real time.", Category.WORLD, false, Anchor.TOP_LEFT, 4, 70);
         }
 
         @Override
@@ -160,7 +160,7 @@ public final class InfoHuds {
     public static class Weather extends TextHudModule {
         public Weather() {
             super("weather_display", "Weather Display", "Clear, rain or thunder.", Category.WORLD, false,
-                    Anchor.TOP_LEFT, 4, 115);
+                    Anchor.TOP_LEFT, 4, 84);
         }
 
         @Override
@@ -172,7 +172,7 @@ public final class InfoHuds {
     public static class LightLevel extends TextHudModule {
         public LightLevel() {
             super("light_level", "Light Level", "Block and sky light at your feet.", Category.WORLD, false,
-                    Anchor.TOP_LEFT, 4, 130);
+                    Anchor.TOP_LEFT, 4, 98);
         }
 
         @Override
@@ -185,7 +185,7 @@ public final class InfoHuds {
     public static class WorldInfo extends TextHudModule {
         public WorldInfo() {
             super("world_info", "World Information", "Dimension and game mode.", Category.WORLD, false,
-                    Anchor.TOP_RIGHT, -4, 30);
+                    Anchor.TOP_LEFT, 4, 136);
         }
 
         @Override
@@ -197,7 +197,7 @@ public final class InfoHuds {
 
     public static class ItemCounter extends TextHudModule {
         public ItemCounter() {
-            super("item_counter", "Item Counter", "Total of the item you are holding.", false, Anchor.BOTTOM, 120, -4);
+            super("item_counter", "Item Counter", "Total of the item you are holding.", false, Anchor.BOTTOM_RIGHT, -56, -45);
         }
 
         @Override
@@ -216,7 +216,7 @@ public final class InfoHuds {
 
         public ItemTracker() {
             super("item_tracker", "Item Tracker", "Inventory totals for chosen items.", Category.WORLD, false,
-                    Anchor.RIGHT, -4, 30);
+                    Anchor.BOTTOM_RIGHT, -56, -59);
         }
 
         public List<String> itemIds() {
@@ -255,7 +255,7 @@ public final class InfoHuds {
         private long banked;
 
         public Stopwatch() {
-            super("stopwatch", "Stopwatch", "A stopwatch with its own keys.", Category.UTILITY, false, Anchor.TOP, 0, 4);
+            super("stopwatch", "Stopwatch", "A stopwatch with its own keys.", Category.UTILITY, false, Anchor.TOP, 0, 41);
         }
 
         public void toggleRunning() {
@@ -298,7 +298,7 @@ public final class InfoHuds {
     public static class Playtime extends TextHudModule {
         public Playtime() {
             super("playtime", "Playtime Counter", "This session and total play time.", Category.UTILITY, false,
-                    Anchor.TOP, 0, 19);
+                    Anchor.TOP, 0, 55);
         }
 
         @Override
@@ -311,7 +311,7 @@ public final class InfoHuds {
     public static class Combo extends TextHudModule {
         public Combo() {
             super("combo", "Combo Counter", "Consecutive hits without being hit.", Category.PVP, false,
-                    Anchor.CENTER, 40, -20);
+                    Anchor.CENTER, 6, 30);
         }
 
         @Override
